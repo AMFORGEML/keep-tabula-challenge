@@ -4,6 +4,8 @@
 
 > **Can your AI start from completely random weights (Point 0), with ZERO game rules, ZERO physics equations, and ZERO pre-training, and beat an equal-speed 3D Ping-Pong Expert in a single live stream on 1 GPU?**
 
+![Real 3D WebGL Capture — KEEP-WMET Point 0 vs Point 14,113+ All 4 Tiers Unlocked](results/keep_wmet_real_3d_contact.png)
+
 ---
 
 ## Why This Benchmark Is Hard
