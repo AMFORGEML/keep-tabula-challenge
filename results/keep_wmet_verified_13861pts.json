@@ -1,0 +1,33 @@
+{
+  "benchmark": "The KEEP-TABULA Challenge (100% Agnostic Tabula Rasa 3D Ping-Pong)",
+  "date": "2026-12-24",
+  "rules": {
+    "equal_paddle_speed_mps": 2.4,
+    "timeout_rule": "DRAW (0 points to both players)",
+    "task_specific_code_in_agent": "NONE (100% agnostic interface: obs[10] -> action[2], scalar reward)",
+    "pretraining": "NONE (100% random weights at Point 0)",
+    "training_stream": "Single-stream live online CUDA (no parallel simulator farm)"
+  },
+  "verified_live_run": {
+    "model": "Pure KEEP-WMET (Ameforge proprietary · 0 Attention · 0 Conv2d · 0 PPO)",
+    "device": "cuda",
+    "total_points_observed": 13861,
+    "score_keep": 4170,
+    "score_expert": 9680,
+    "draws": 11,
+    "total_valid_hits": 20883,
+    "milestones_unlocked_automatically": {
+      "tier_1_first_valid_return": { "point": 32, "elapsed_sec": 66.9 },
+      "tier_2_rallies_ge_3": { "point": 271, "elapsed_sec": 443.1 },
+      "tier_3_expert_level_50pct_wr20": { "point": 3298, "elapsed_sec": 4669.9 },
+      "tier_4_beat_expert_70pct_wr20": { "point": 6436, "elapsed_sec": 7348.3 }
+    },
+    "peak_rolling_20pt_win_rate_pct": 75.0,
+    "peak_rolling_20pt_avg_rally": 6.15,
+    "world_model_surprise_drop": {
+      "point_1": 0.114,
+      "point_13861": 0.005,
+      "reduction_factor": "22.8x"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "benchmark": "KEEP-PINGPONG 3D LIVE (100% Agnostic Tabula Rasa)",
+  "date": "2026-12-24",
+  "rules": {
+    "equal_paddle_speed_mps": 2.4,
+    "timeout_rule": "DRAW (0 points to both players)",
+    "task_specific_code_in_agent": "NONE (100% agnostic KeepUniversalAgent: s_t, a_t -> s_{t+1}, r_{t+1}, V, Gyrus Curiosity)",
+    "pretraining": "NONE (random weights at Point 0)",
+    "architecture": "100% Pure KEEP (0 Attention, 0 Conv2d, 0 GNN, 0 PPO)"
+  },
+  "verified_live_run": {
+    "device": "cuda",
+    "total_points_observed": 4175,
+    "score_keep": 812,
+    "score_expert": 3363,
+    "draws": 0,
+    "total_valid_hits": 4817,
+    "milestones_unlocked_automatically": {
+      "tier_1_first_valid_return": { "point": 32, "elapsed_sec": 66.9 },
+      "tier_2_rallies_ge_3": { "point": 271, "elapsed_sec": 443.1 },
+      "tier_3_expert_level_50pct_wr20": { "point": 3298, "elapsed_sec": 4669.9 }
+    },
+    "peak_rolling_20pt_win_rate_pct": 65.0,
+    "peak_rolling_20pt_win_rate_at_point": 3585,
+    "peak_rolling_20pt_avg_rally": 4.9,
+    "single_point_max_rally_observed": 10,
+    "world_model_surprise_drop": {
+      "point_1": 0.114,
+      "point_3846": 0.009,
+      "reduction_factor": "12.6x"
+    }
+  }
+}
