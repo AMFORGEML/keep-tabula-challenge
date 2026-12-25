@@ -58,6 +58,30 @@ python arena_vs_keep.py --agent follower --points 20
 python arena_vs_keep.py --agent expert --points 20
 ```
 
+### Connect Any Custom Model (PPO, SAC, Dreamer, Transformer, LLM, etc.)
+
+Implement a class with `act(obs)` and `observe(obs, action, reward, next_obs, done)` and pass it directly to `run_live_match`:
+
+```python
+import asyncio, numpy as np
+from arena_vs_keep import run_live_match
+
+class MyModel:
+    def act(self, obs: np.ndarray) -> np.ndarray:
+        # obs: 10-D mirrored state; return [move_cmd, aim_cmd] in [-1, 1]^2
+        return your_policy.predict(obs)
+
+    def observe(self, obs, action, reward, next_obs, done):
+        # Optional: update your own model live during the match
+        your_policy.learn_step(obs, action, reward, next_obs, done)
+
+asyncio.run(run_live_match(MyModel(), points=100))
+```
+
+Or connect directly from any language via raw WebSocket (`wss://api.ameforge.tech/v1/arena/tabula/ws`):
+- **Send JSON**: `{"obs": [10 floats], "reward": 0.0, "done": false}`
+- **Receive JSON**: `{"action": [move_cmd, aim_cmd]}`
+
 *Note: To keep the live server responsive, concurrent sessions are capped (3 global / 1 per IP), inactive sessions close after 90 s, and sessions are capped at 1,000 points.*
 
 ### Or Benchmark Offline Against the Scripted Expert
