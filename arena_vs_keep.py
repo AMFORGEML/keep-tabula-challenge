@@ -17,15 +17,17 @@ Install dependency:
     pip install numpy websockets
 
 Usage:
-    python arena_vs_keep.py --agent follower --points 20
-    python arena_vs_keep.py --agent expert --points 20
-    python arena_vs_keep.py --agent random --points 20
+    python arena_vs_keep.py --agent expert --points 300
+    python arena_vs_keep.py --agent follower --points 300
+    python arena_vs_keep.py --agent random --points 300
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+from collections import deque
 import json
+import sys
 import time
 import numpy as np
 import websockets
@@ -209,62 +211,86 @@ class RandomChallenger:
         pass
 
 
-async def run_live_match(challenger, points: int = 20, ws_url: str = DEFAULT_WS_URL):
+async def run_live_match(challenger, points: int = 300, ws_url: str = DEFAULT_WS_URL):
     env = HeadToHeadPingPong3DEnv(seed=2026)
     sc_keep = sc_chal = draws = 0
     rallies: list[int] = []
     rtts_ms: list[float] = []
+    keep_last50: deque[float] = deque(maxlen=50)
 
     print(f"=== LIVE TABULA RASA DUEL: {challenger.__class__.__name__} vs Live-Learning KEEP-WMET ===")
-    print(f"    WebSocket: {ws_url} (KEEP starts at Point 0 random weights and learns live!)\n")
+    print(f"    WebSocket: {ws_url}")
+    print(f"    Match length: {points} points (~{max(1, round(points / 15))} min). KEEP starts from 100% random weights,")
+    print("    so expect it to lose most early points before you see its win rate climb.\n")
 
-    async with websockets.connect(ws_url, open_timeout=10, ping_interval=20, ping_timeout=20) as ws:
-        for pt in range(1, points + 1):
-            server = "challenger" if pt % 2 == 1 else "keep"
-            k_obs, c_obs = env.reset_point(server=server)
-            r_keep = 0.0
-            while True:
-                t0 = time.perf_counter()
-                await ws.send(json.dumps({"obs": k_obs, "reward": r_keep, "done": False}))
-                resp = json.loads(await ws.recv())
-                rtts_ms.append((time.perf_counter() - t0) * 1000.0)
-                k_act = np.array(resp["action"], dtype=np.float32)
+    try:
+        async with websockets.connect(ws_url, open_timeout=10, ping_interval=20, ping_timeout=20) as ws:
+            for pt in range(1, points + 1):
+                server = "challenger" if pt % 2 == 1 else "keep"
+                k_obs, c_obs = env.reset_point(server=server)
+                r_keep = 0.0
+                while True:
+                    t0 = time.perf_counter()
+                    await ws.send(json.dumps({"obs": k_obs, "reward": r_keep, "done": False}))
+                    resp = json.loads(await ws.recv())
+                    rtts_ms.append((time.perf_counter() - t0) * 1000.0)
+                    k_act = np.array(resp["action"], dtype=np.float32)
 
-                c_act = challenger.act(c_obs)
-                r_keep, r_chal, done, winner, info = env.step(k_act, c_act)
-                next_k_obs, next_c_obs = env.obs_for_keep(), env.obs_for_challenger()
-                challenger.observe(c_obs, c_act, r_chal, next_c_obs, done)
-                k_obs, c_obs = next_k_obs, next_c_obs
+                    c_act = challenger.act(c_obs)
+                    r_keep, r_chal, done, winner, info = env.step(k_act, c_act)
+                    next_k_obs, next_c_obs = env.obs_for_keep(), env.obs_for_challenger()
+                    challenger.observe(c_obs, c_act, r_chal, next_c_obs, done)
+                    k_obs, c_obs = next_k_obs, next_c_obs
 
-                if done:
-                    # Send terminal transition so KEEP-WMET updates live on this point!
-                    await ws.send(json.dumps({"obs": k_obs, "reward": r_keep, "done": True}))
-                    await ws.recv()
-                    if winner == "keep":
-                        sc_keep += 1
-                    elif winner == "challenger":
-                        sc_chal += 1
-                    else:
-                        draws += 1
-                    rallies.append(info["rally"])
-                    print(
-                        f"  Point {pt:3d}/{points} | Winner: {winner:10s} ({info['reason']}, rally={info['rally']}) "
-                        f"| Score KEEP {sc_keep} - {sc_chal} {challenger.__class__.__name__}",
-                        flush=True,
-                    )
-                    break
+                    if done:
+                        # Send terminal transition so KEEP-WMET updates live on this point!
+                        await ws.send(json.dumps({"obs": k_obs, "reward": r_keep, "done": True}))
+                        await ws.recv()
+                        if winner == "keep":
+                            sc_keep += 1
+                            keep_last50.append(1.0)
+                        elif winner == "challenger":
+                            sc_chal += 1
+                            keep_last50.append(0.0)
+                        else:
+                            draws += 1
+                        rallies.append(info["rally"])
+                        wr50 = 100.0 * sum(keep_last50) / max(1, len(keep_last50))
+                        print(
+                            f"  Point {pt:3d}/{points} | Winner: {winner:10s} ({info['reason']}, rally={info['rally']}) "
+                            f"| Score KEEP {sc_keep} - {sc_chal} {challenger.__class__.__name__} "
+                            f"| KEEP last-50 WR: {wr50:5.1f}%",
+                            flush=True,
+                        )
+                        break
+    except websockets.exceptions.ConnectionClosed as exc:
+        reason = (exc.reason or "").lower()
+        if exc.code == 1013 or "full" in reason or "busy" in reason or "ip_limit" in reason:
+            if "ip_limit" in reason:
+                print("Arena full, please retry in a few minutes (only 1 active session per IP is allowed).")
+            else:
+                print("Arena full, please retry in a few minutes")
+            return
+        if sc_keep + sc_chal + draws == 0:
+            print("Arena full, please retry in a few minutes")
+            return
+        print(f"\nSession ended early ({exc.code}).")
+    except Exception:
+        print("Arena full, please retry in a few minutes")
+        return
 
     avg_rtt = float(np.mean(rtts_ms)) if rtts_ms else 0.0
+    wr50 = 100.0 * sum(keep_last50) / max(1, len(keep_last50))
     print(
-        f"\n=== FINAL ({points} pts) | KEEP-WMET {sc_keep} - {sc_chal} {challenger.__class__.__name__} "
-        f"(draws={draws}) | Avg Rally={np.mean(rallies):.2f} | Avg WS RTT={avg_rtt:.1f} ms ==="
+        f"\n=== FINAL ({sc_keep + sc_chal + draws} pts) | KEEP-WMET {sc_keep} - {sc_chal} {challenger.__class__.__name__} "
+        f"(draws={draws}) | KEEP last-50 WR={wr50:.1f}% | Avg Rally={np.mean(rallies) if rallies else 0.0:.2f} | Avg WS RTT={avg_rtt:.1f} ms ==="
     )
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--agent", choices=["follower", "expert", "random"], default="follower")
-    p.add_argument("--points", type=int, default=20)
+    p.add_argument("--agent", choices=["follower", "expert", "random"], default="expert")
+    p.add_argument("--points", type=int, default=300)
     p.add_argument("--ws-url", default=DEFAULT_WS_URL)
     args = p.parse_args()
     agents = {

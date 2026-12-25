@@ -38,6 +38,7 @@
 - **Where Standard PPO (SB3) currently wins**: Late-stage stabilization — SB3 PPO reaches 70 % rolling WR sooner (`340–478` points in 9/10 runs vs `574` for KEEP-WMET). Improving late-stage stability is our active next focus.
 - **Full-match cumulative score**: `80 %` is a 20-point rolling peak; over the full 587-point run from Tabula Rasa, the scripted Expert leads `387–199`.
 - **Reproducibility limit**: `KEEP-WMET` numbers come from a single run each and its proprietary architecture is not open-sourced; the 3D arena and evaluation harness are open so anyone can benchmark their own models under identical rules.
+- **Known arena physics exploit**: Hitting the ball off-centre is a known exploit of this arena version; a hand-written rule can use it.
 
 Verified JSON logs:
 - [`results/keep_wmet_v2_system2_verified_587pts.json`](results/keep_wmet_v2_system2_verified_587pts.json)
@@ -48,14 +49,14 @@ Verified JSON logs:
 
 ## Quick Start — Play Head-to-Head Against Live-Learning `KEEP-WMET`
 
-Every session opens a single persistent WebSocket (`wss://api.ameforge.tech/v1/arena/tabula/ws`, no API key required) where a **brand-new `KEEP-WMET` starts from 100 % random weights (Point 0) and learns live during your match**. Your own local model may also learn live during the match. Both sides get identical speed (`2.4 m/s`), mirrored observations, and alternating serves.
+Every session opens a single persistent WebSocket (`wss://api.ameforge.tech/v1/arena/tabula/ws`, no API key required) where a **brand-new `KEEP-WMET` starts from 100 % random weights (Point 0) and learns live during your match**. Because KEEP starts completely untrained, **expect it to lose most early points** — a 300-point match (~20 minutes) lets you watch its rolling 50-point win rate climb live. Your own local model may also learn live during the match. Both sides get identical speed (`2.4 m/s`), mirrored observations, and alternating serves.
 
 ```bash
 pip install numpy websockets
 
-# Play head-to-head against a live-learning KEEP-WMET hosted on Ameforge's server
-python arena_vs_keep.py --agent follower --points 20
-python arena_vs_keep.py --agent expert --points 20
+# Play a 300-point live match (~20 min) against a Tabula Rasa KEEP-WMET on Ameforge's server
+python arena_vs_keep.py --agent expert --points 300
+python arena_vs_keep.py --agent follower --points 300
 ```
 
 ### Connect Any Custom Model (PPO, SAC, Dreamer, Transformer, LLM, etc.)
@@ -75,14 +76,14 @@ class MyModel:
         # Optional: update your own model live during the match
         your_policy.learn_step(obs, action, reward, next_obs, done)
 
-asyncio.run(run_live_match(MyModel(), points=100))
+asyncio.run(run_live_match(MyModel(), points=300))
 ```
 
 Or connect directly from any language via raw WebSocket (`wss://api.ameforge.tech/v1/arena/tabula/ws`):
 - **Send JSON**: `{"obs": [10 floats], "reward": 0.0, "done": false}`
 - **Receive JSON**: `{"action": [move_cmd, aim_cmd]}`
 
-*Note: To keep the live server responsive, concurrent sessions are capped (3 global / 1 per IP), inactive sessions close after 90 s, and sessions are capped at 1,000 points.*
+*Note: To keep the live server responsive, concurrent sessions are capped (10 global / 1 per IP), inactive sessions close after 90 s, and sessions are capped at 1,000 points.*
 
 ### Or Benchmark Offline Against the Scripted Expert
 
