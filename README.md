@@ -46,12 +46,24 @@ Verified JSON logs:
 
 ---
 
-## Quick Start — Test Your Own Model
+## Quick Start — Play Head-to-Head Against Live-Learning `KEEP-WMET`
+
+Every session opens a single persistent WebSocket (`wss://api.ameforge.tech/v1/arena/tabula/ws`, no API key required) where a **brand-new `KEEP-WMET` starts from 100 % random weights (Point 0) and learns live during your match**. Your own local model may also learn live during the match. Both sides get identical speed (`2.4 m/s`), mirrored observations, and alternating serves.
+
+```bash
+pip install numpy websockets
+
+# Play head-to-head against a live-learning KEEP-WMET hosted on Ameforge's server
+python arena_vs_keep.py --agent follower --points 20
+python arena_vs_keep.py --agent expert --points 20
+```
+
+*Note: To keep the live server responsive, concurrent sessions are capped (3 global / 1 per IP), inactive sessions close after 90 s, and sessions are capped at 1,000 points.*
+
+### Or Benchmark Offline Against the Scripted Expert
 
 ```bash
 pip install numpy torch
-
-# Run the lightweight starter script or plug in Stable-Baselines3 / your own agent
 python evaluate_submission.py --agent random --points 200
 ```
 
