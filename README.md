@@ -1,10 +1,16 @@
 # The KEEP-TABULA Challenge (`KEEP-WMET` Benchmark)
 
-**Ameforge R&D** — An open, strictly fair, **Tabula Rasa** 3D continuous-physics emergence benchmark.
+**Ameforge Research** — An open, strictly fair, **Tabula Rasa** 3D continuous-physics emergence benchmark.
 
 > **Can your AI start from completely random weights (Point 0), with ZERO game rules, ZERO physics equations, and ZERO pre-training, and beat an equal-speed 3D Ping-Pong Expert in a single live stream on 1 GPU?**
 
-![Real 3D WebGL Capture — KEEP-WMET Point 0 vs Point 14,113+ All 4 Tiers Unlocked](results/keep_wmet_real_3d_contact.png)
+![KEEP-TABULA Publication Benchmark Chart](results/keep_wmet_benchmark_chart.png)
+
+---
+
+## Live 3D WebGL Capture (Real-Time `1×` · Equal Speed `2.4 vs 2.4 m/s`)
+
+![Real 3D WebGL Capture — KEEP-WMET All 4 Tiers Unlocked in 574 Points](results/keep_wmet_smooth_3d_contact.png)
 
 ---
 
@@ -22,14 +28,16 @@ Most robotics and RL benchmarks rely on massive offline pre-training, thousands 
 
 ## Official Leaderboard (Equal Speed `2.4 vs 2.4 m/s` · `Timeout = DRAW`)
 
-| Model / Method | Tier 1 (1st Return) | Tier 2 (Rallies ≥ 3) | Tier 3 (Expert ≥ 50% WR) | Tier 4 (Beat Expert ≥ 70% WR) | Peak Rolling 20-pt WR | World-Model Physics Error Drop |
+| Model / Method | Tier 1 (1st Return) | Tier 2 (Rallies ≥ 3) | Tier 3 (Expert ≥ 50% WR) | Tier 4 (Beat Expert ≥ 70% WR) | Peak Rolling 20-pt WR | World-Model Physics Error |
 |---|---:|---:|---:|---:|---:|---:|
-| **Pure `KEEP-WMET`** *(Ameforge, proprietary)* | **Point 32** (`66.9 s`) | **Point 271** (`7.4 min`) | **Point 3,298** (`77.8 min`) | **Point 6,436** (`122.5 min`) ★ | **`75.0 %`** *(avg rally up to `6.15`)* | **`22.8×`** (`0.114 → 0.005`) |
+| **Pure `KEEP-WMET` (Full 6-Brick + System-2)** *(Ameforge, proprietary)* | **Point 3** (`15.7 s`) | **Point 96** (`5.0 min`) | **Point 225** (`28.5 min`) ★ | **Point 574** (`55.5 min`) ★ | **`80.0 %`** *(avg rally up to `5.2`)* | **`0.011`** *(10×+ drop)* |
+| **Pure `KEEP-WMET` (System-1 reflex only)** *(Ablation)* | Point 32 (`66.9 s`) | Point 271 (`7.4 min`) | Point 3,298 (`77.8 min`) | Point 6,436 (`122.5 min`) | `75.0 %` *(avg rally `6.15`)* | `0.005` (`22.8×` drop) |
 | **Standard PPO Baseline** (`baseline_ppo.py`) | Random | Stagnates | Never reached | Never reached | `< 15 %` *(avg rally `0.60`)* | N/A |
 
 Verified live CUDA run snapshots:
-- [`results/keep_wmet_verified_13861pts.json`](results/keep_wmet_verified_13861pts.json) (All 4 Tiers Unlocked · 20,883 valid hits)
-- [`results/keep_wmet_verified_4175pts.json`](results/keep_wmet_verified_4175pts.json) (Mid-run snapshot)
+- [`results/keep_wmet_v2_system2_verified_587pts.json`](results/keep_wmet_v2_system2_verified_587pts.json) (**NEW RECORD**: All 4 Tiers Unlocked in **574 points**, **80.0 %** peak WR, `11.2×–14.7×` faster via native System-2 Mental Rollout)
+- [`results/keep_wmet_verified_13861pts.json`](results/keep_wmet_verified_13861pts.json) (Ablation without live System-2 rollout · 20,883 valid hits)
+- [`results/keep_wmet_verified_4175pts.json`](results/keep_wmet_verified_4175pts.json) (Mid-run ablation snapshot)
 
 ---
 

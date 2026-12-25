@@ -1,0 +1,36 @@
+{
+  "benchmark": "The KEEP-TABULA Challenge (100% Agnostic Tabula Rasa 3D Ping-Pong)",
+  "date": "2026-12-24",
+  "variant": "Pure KEEP-WMET Full 6-Brick (with Native System-2 16x4 Mental Rollout)",
+  "rules": {
+    "equal_paddle_speed_mps": 2.4,
+    "timeout_rule": "DRAW (0 points to both players)",
+    "task_specific_code_in_agent": "NONE (100% agnostic interface: obs[10] -> action[2], scalar reward)",
+    "pretraining": "NONE (100% random weights at Point 0)",
+    "training_stream": "Single-stream live online CUDA (no parallel simulator farm)"
+  },
+  "verified_live_run": {
+    "model": "Pure KEEP-WMET Full 6-Brick (Ameforge proprietary · 0 Attention · 0 Conv2d · 0 PPO)",
+    "device": "cuda",
+    "total_points_observed": 587,
+    "score_keep": 199,
+    "score_expert": 387,
+    "draws": 1,
+    "total_valid_hits": 959,
+    "milestones_unlocked_automatically": {
+      "tier_1_first_valid_return": { "point": 3, "elapsed_sec": 15.7 },
+      "tier_2_rallies_ge_3": { "point": 96, "elapsed_sec": 298.3 },
+      "tier_3_expert_level_50pct_wr20": { "point": 225, "elapsed_sec": 1709.5 },
+      "tier_4_beat_expert_70pct_wr20": { "point": 574, "elapsed_sec": 3329.0 }
+    },
+    "peak_rolling_20pt_win_rate_pct": 80.0,
+    "peak_rolling_20pt_avg_rally": 5.2,
+    "world_model_surprise_at_pt587": 0.011,
+    "speedup_vs_no_system2": {
+      "tier_1": "10.7x (Pt 3 vs Pt 32)",
+      "tier_2": "2.8x (Pt 96 vs Pt 271)",
+      "tier_3": "14.7x (Pt 225 vs Pt 3,298)",
+      "tier_4": "11.2x (Pt 574 vs Pt 6,436)"
+    }
+  }
+}
