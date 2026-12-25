@@ -2,42 +2,47 @@
 
 **Ameforge Research** — An open, strictly fair, **Tabula Rasa** 3D continuous-physics emergence benchmark.
 
-> **Can your AI start from completely random weights (Point 0), with ZERO game rules, ZERO physics equations, and ZERO pre-training, and beat an equal-speed 3D Ping-Pong Expert in a single live stream on 1 GPU?**
+> **Can an AI learn 3D ping-pong live from 100 % random weights — with zero game rules, zero physics equations, zero pre-training, and strict equal paddle speed (`2.4 vs 2.4 m/s`)?**
 
-![KEEP-TABULA Publication Benchmark Chart](results/keep_wmet_benchmark_chart.png)
+![KEEP-TABULA Honest Benchmark Chart](results/keep_wmet_benchmark_chart.png)
 
 ---
 
 ## Live 3D WebGL Capture (Real-Time `1×` · Equal Speed `2.4 vs 2.4 m/s`)
 
-![Real 3D WebGL Capture — KEEP-WMET All 4 Tiers Unlocked in 574 Points](results/keep_wmet_smooth_3d_contact.png)
+![Real 3D WebGL Capture — KEEP-WMET Live Rallies](results/keep_wmet_smooth_3d_contact.png)
 
 ---
 
-## Why This Benchmark Is Hard
-
-Most robotics and RL benchmarks rely on massive offline pre-training, thousands of parallel simulator workers, or hand-coded physics heuristics. **The KEEP-TABULA Challenge** enforces strict real-world emergence rules:
+## Benchmark Rules (Strict Fairness)
 
 1. **True Tabula Rasa (Point 0)**: Agent starts with 100 % random weights — zero pre-training, zero demonstrations.
-2. **100 % Agnostic Interface**: The agent receives only a raw 10-D state vector `obs` and scalar reward `r`, and outputs a 2-D continuous action `[move_cmd, aim_cmd] ∈ [-1, 1]²`. **Zero task-specific equations or opponent-prediction heuristics allowed.**
-3. **Strict Equal Speed**: Agent and Expert have the **exact same maximum paddle speed (`2.4 m/s vs 2.4 m/s`)** and identical smash physics (`0.42–0.66 s` flight time).
+2. **100 % Agnostic Interface**: Raw 10-D state vector `obs` + scalar reward `r` → 2-D continuous action `[move_cmd, aim_cmd] ∈ [-1, 1]²`. **Zero task-specific equations or opponent heuristics.**
+3. **Strict Equal Speed**: Agent and Expert move at the **exact same max speed (`2.4 m/s vs 2.4 m/s`)** with identical smash physics (`0.42–0.66 s` flight time).
 4. **Zero Free Points**: `Timeout (> 450 steps) = DRAW (0 points to either side)`.
-5. **Single-Stream Online Learning**: One live match stream — no 4,096 parallel PPO workers.
+5. **Single-Stream Online Learning**: One live match stream on 1 GPU.
 
 ---
 
-## Official Leaderboard (Equal Speed `2.4 vs 2.4 m/s` · `Timeout = DRAW`)
+## Honest Results & Comparison (Equal Speed `2.4 vs 2.4 m/s` · `Timeout = DRAW`)
 
-| Model / Method | Tier 1 (1st Return) | Tier 2 (Rallies ≥ 3) | Tier 3 (Expert ≥ 50% WR) | Tier 4 (Beat Expert ≥ 70% WR) | Peak Rolling 20-pt WR | World-Model Physics Error |
-|---|---:|---:|---:|---:|---:|---:|
-| **Pure `KEEP-WMET` (Full 6-Brick + System-2)** *(Ameforge, proprietary)* | **Point 3** (`15.7 s`) | **Point 96** (`5.0 min`) | **Point 225** (`28.5 min`) ★ | **Point 574** (`55.5 min`) ★ | **`80.0 %`** *(avg rally up to `5.2`)* | **`0.011`** *(10×+ drop)* |
-| **Pure `KEEP-WMET` (System-1 reflex only)** *(Ablation)* | Point 32 (`66.9 s`) | Point 271 (`7.4 min`) | Point 3,298 (`77.8 min`) | Point 6,436 (`122.5 min`) | `75.0 %` *(avg rally `6.15`)* | `0.005` (`22.8×` drop) |
-| **Standard PPO Baseline** (`baseline_ppo.py`) | Random | Stagnates | Never reached | Never reached | `< 15 %` *(avg rally `0.60`)* | N/A |
+| Model / Method | Runs | Tier 2 (Rallies ≥ 3 hits) | Tier 3 (50% WR / 20 pts) | Tier 4 (70% WR / 20 pts) | Notes |
+|---|---:|---:|---:|---:|---|
+| **Pure `KEEP-WMET` (Full 6-Brick + System-2)** *(Ameforge, proprietary)* | 1 | **Point 96** (`5.0 min`) ★ | **Point 225** (`28.5 min`) | Point 574 (`55.5 min`) · peak `80%` | **2.6×–4.9× faster early emergence**; full-match score `199–387` |
+| **Standard PPO (Stable-Baselines3 defaults)** | 10 | `252–474` pts | — | **`340–478` pts** *(9/10 runs)* ★ | **Faster late-stage stabilization to 70% WR** |
+| **Pure `KEEP-WMET` (No live System-2 ablation)** | 1 | Point 271 | Point 3,298 | Point 6,436 · peak `75%` | Isolates **`11.2×–14.7×`** gain from native mental rollout |
+| **Minimal PyTorch PPO starter (`baseline_ppo.py`, no GAE/SB3)** | 1 | Not reached @ 300 pts | Not reached @ 300 pts | Not reached @ 300 pts | Lightweight zero-dependency starter (`10–290` @ 300 pts); use SB3 PPO for a strong RL baseline |
 
-Verified live CUDA run snapshots:
-- [`results/keep_wmet_v2_system2_verified_587pts.json`](results/keep_wmet_v2_system2_verified_587pts.json) (**NEW RECORD**: All 4 Tiers Unlocked in **574 points**, **80.0 %** peak WR, `11.2×–14.7×` faster via native System-2 Mental Rollout)
-- [`results/keep_wmet_verified_13861pts.json`](results/keep_wmet_verified_13861pts.json) (Ablation without live System-2 rollout · 20,883 valid hits)
-- [`results/keep_wmet_verified_4175pts.json`](results/keep_wmet_verified_4175pts.json) (Mid-run ablation snapshot)
+### Key Takeaways & Honest Limitations
+- **Where `KEEP-WMET` wins**: Fast early physical emergence (**3+ hit rallies at Point 96** vs **252–474** for Stable-Baselines3 PPO) without Attention, Conv2d, or PPO, and a **`11.2×–14.7×`** speedup from letting the model imagine candidate futures before acting (`574` vs `6,436` points).
+- **Where Standard PPO (SB3) currently wins**: Late-stage stabilization — SB3 PPO reaches 70 % rolling WR sooner (`340–478` points in 9/10 runs vs `574` for KEEP-WMET). Improving late-stage stability is our active next focus.
+- **Full-match cumulative score**: `80 %` is a 20-point rolling peak; over the full 587-point run from Tabula Rasa, the scripted Expert leads `387–199`.
+- **Reproducibility limit**: `KEEP-WMET` numbers come from a single run each and its proprietary architecture is not open-sourced; the 3D arena and evaluation harness are open so anyone can benchmark their own models under identical rules.
+
+Verified JSON logs:
+- [`results/keep_wmet_v2_system2_verified_587pts.json`](results/keep_wmet_v2_system2_verified_587pts.json)
+- [`results/keep_wmet_verified_13861pts.json`](results/keep_wmet_verified_13861pts.json)
+- [`results/keep_wmet_verified_4175pts.json`](results/keep_wmet_verified_4175pts.json)
 
 ---
 
@@ -46,14 +51,9 @@ Verified live CUDA run snapshots:
 ```bash
 pip install numpy torch
 
-# 1. Run the standard PPO baseline under exact Tabula Rasa rules
-python baseline_ppo.py --points 500
-
-# 2. Evaluate your own agnostic agent
+# Run the lightweight starter script or plug in Stable-Baselines3 / your own agent
 python evaluate_submission.py --agent random --points 200
 ```
-
-### Environment Interface (`env_pingpong_3d.py`)
 
 ```python
 from env_pingpong_3d import FairPingPong3DEnv
@@ -68,13 +68,5 @@ while True:
     if done:
         obs = env.reset_point()
 ```
-
----
-
-## About `KEEP-WMET` (`KWMET` / `KEEP-WME-TABULA`)
-
-**`KEEP-WMET`** is Ameforge's proprietary agnostic emergence protocol built on **`KEEP-WME`** (*KEEP World-Model Energy*).
-
-*IP Notice: This public repository contains ONLY the open 3D physics arena, standardized evaluation harness, verified run logs, and standard PPO baseline so any research lab can benchmark their own architectures under identical fair conditions. The proprietary Pure KEEP architecture remains closed-source.*
 
 © 2026 **Ameforge** — [https://www.ameforge.tech](https://www.ameforge.tech) · Developer Portal: [https://api.ameforge.tech](https://api.ameforge.tech)
